@@ -74,6 +74,19 @@ describe('masks', () => {
   })
 
   describe('deep', () => {
+    test('preserves null entries and missing profiles when masking a nested field', () => {
+      const data = {
+        users: [null, {}, { profile: null }, { profile: { name: 'Alice' } }]
+      }
+      const config: Config = {
+        path: '.users[].profile.name',
+        action: () => '***'
+      }
+      expect(masks(data, [config])).toStrictEqual({
+        users: [null, {}, { profile: null }, { profile: { name: '***' } }]
+      })
+    })
+
     test('complex', () => {
       const data = {
         id: 'XXX',

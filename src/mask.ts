@@ -19,6 +19,7 @@ function maskMain<T, U extends keyof T> (data: T, pathNames: U[], action: Functi
     return data
   }
 
+  type Value = NonNullable<T>[U]
   const bracketsIndex = (pathNames[0] as string).indexOf('[]')
   if (bracketsIndex < 0) {
     const key = pathNames[0]
@@ -30,8 +31,8 @@ function maskMain<T, U extends keyof T> (data: T, pathNames: U[], action: Functi
       return data
     }
     data[key] = maskMain(
-      data[key] as T[U],
-      pathNames.slice(1) as unknown as (keyof T[U])[],
+      data[key],
+      pathNames.slice(1) as (keyof Value)[],
       action
     )
     return data
@@ -49,11 +50,12 @@ function maskMain<T, U extends keyof T> (data: T, pathNames: U[], action: Functi
     return data
   }
 
+  type Item = Extract<Value, unknown[]>[number]
   data[key] = maskMainForArray(
-    data[key] as unknown as T[U][],
-    pathNames as unknown as (keyof T[U])[],
+    data[key] as Item[],
+    pathNames as (keyof Item)[],
     action
-  ) as unknown as T[U]
+  ) as Value
   return data
 }
 
